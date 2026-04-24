@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>All Products</title>
+</head>
+<body>
+
+<h2>All Products (Admin)</h2>
+
+<a href="/admin">⬅ Back to Admin</a>
+<br><br>
+
+<table border="1" cellpadding="10">
+    <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Price</th>
+        <th>Image</th>
+        <th>Action</th>
+    </tr>
+
+    {% for p in products %}
+    <tr>
+        <td>{{p[0]}}</td>
+        <td>{{p[1]}}</td>
+        <td>₹{{p[2]}}</td>
+        <td><img src="{{p[3]}}" width="80"></td>
+        <td>
+            <a href="/delete_product/{{p[0]}}">❌ Delete</a>
+        </td>
+    </tr>
+    {% endfor %}
+
+</table>
+
+</body>
+</html>          

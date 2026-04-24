@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Orders — ARIA</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink:    #0a0a0f;
+  --paper:  #111118;
+  --card:   #16161f;
+  --lift:   #1e1e2a;
+  --border: rgba(255,255,255,0.07);
+  --lime:   #c6ff4e;
+  --violet: #8b5cf6;
+  --text:   #e2e2f0;
+  --muted:  #6b6b8a;
+  --muted2: #9898b8;
+  --mono:   'DM Mono', monospace;
+  --sans:   'Syne', sans-serif;
+}
+body {
+  background: var(--ink); color: var(--text);
+  font-family: var(--sans); min-height: 100vh;
+  padding: 0;
+}
+
+/* ── NAV ── */
+.topnav {
+  background: var(--paper);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 32px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.nav-brand { color: var(--lime); font-weight: 800; font-size: 1.1rem; text-decoration: none; }
+.nav-links  { display: flex; gap: 16px; }
+.nav-link {
+  color: var(--muted2); font-size: 0.82rem;
+  text-decoration: none; font-family: var(--mono);
+  padding: 6px 14px; border-radius: 8px; border: 1px solid transparent;
+  transition: all 0.2s;
+}
+.nav-link:hover { border-color: var(--border); color: var(--text); background: var(--lift); }
+
+/* ── PAGE ── */
+.page { max-width: 900px; margin: 0 auto; padding: 40px 24px; }
+
+.page-header { margin-bottom: 32px; }
+.page-title {
+  font-size: 1.8rem; font-weight: 800; color: var(--lime);
+  letter-spacing: -0.03em; margin-bottom: 6px;
+}
+.page-sub { font-size: 0.82rem; color: var(--muted2); font-family: var(--mono); }
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  text-align: center; padding: 80px 24px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px;
+}
+.empty-icon  { font-size: 3rem; margin-bottom: 16px; }
+.empty-title { font-size: 1.2rem; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.empty-sub   { color: var(--muted2); font-size: 0.85rem; margin-bottom: 24px; }
+.cta-btn {
+  display: inline-block; padding: 12px 28px;
+  background: var(--lime); color: var(--ink);
+  border-radius: 12px; text-decoration: none;
+  font-weight: 700; font-size: 0.9rem;
+  transition: opacity 0.2s;
+}
+.cta-btn:hover { opacity: 0.85; }
+
+/* ── ORDER CARD ── */
+.order-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px 28px;
+  margin-bottom: 16px;
+  display: flex; align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.order-card:hover {
+  border-color: rgba(198,255,78,0.3);
+  transform: translateY(-2px);
+}
+.order-left { display: flex; align-items: center; gap: 18px; }
+.order-icon {
+  width: 52px; height: 52px; border-radius: 14px;
+  background: rgba(198,255,78,0.08);
+  border: 1px solid rgba(198,255,78,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; flex-shrink: 0;
+}
+.order-id {
+  font-size: 0.75rem; font-family: var(--mono);
+  color: var(--muted); letter-spacing: 0.06em;
+  text-transform: uppercase; margin-bottom: 4px;
+}
+.order-name { font-size: 1rem; font-weight: 700; color: var(--text); }
+.order-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin-top: 6px; padding: 3px 10px;
+  background: rgba(198,255,78,0.08);
+  border: 1px solid rgba(198,255,78,0.2);
+  border-radius: 20px;
+  font-size: 0.65rem; font-family: var(--mono); color: var(--lime);
+}
+.order-right { text-align: right; flex-shrink: 0; }
+.order-amount {
+  font-size: 1.4rem; font-weight: 800;
+  color: var(--lime); font-family: var(--mono);
+  margin-bottom: 4px;
+}
+.order-status {
+  font-size: 0.72rem; font-family: var(--mono);
+  color: var(--muted2); display: flex; align-items: center; gap: 5px;
+  justify-content: flex-end;
+}
+.status-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--lime);
+}
+
+/* ── SUMMARY BAR ── */
+.summary-bar {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 20px 28px;
+  display: flex; gap: 32px; margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+.summary-stat { }
+.summary-label {
+  font-size: 0.62rem; font-family: var(--mono); color: var(--muted);
+  letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px;
+}
+.summary-value {
+  font-size: 1.3rem; font-weight: 800; color: var(--lime);
+  font-family: var(--mono);
+}
+
+/* ── BACK LINK ── */
+.back-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  color: var(--muted2); font-size: 0.78rem;
+  font-family: var(--mono); text-decoration: none;
+  margin-bottom: 28px;
+  transition: color 0.2s;
+}
+.back-link:hover { color: var(--lime); }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="nav-brand" href="/">🧠 ARIA</a>
+  <div class="nav-links">
+    <a class="nav-link" href="/">Shop</a>
+    <a class="nav-link" href="/cart">🛒 Cart</a>
+    <a class="nav-link" href="/chatbot">Chat</a>
+    <a class="nav-link" href="/logout">Logout</a>
+  </div>
+</nav>
+
+<div class="page">
+
+  <a class="back-link" href="/">← Back to Shop</a>
+
+  <div class="page-header">
+    <div class="page-title">📦 My Orders</div>
+    <div class="page-sub">Your complete purchase history</div>
+  </div>
+
+  {% if not orders %}
+    <div class="empty-state">
+      <div class="empty-icon">🛍️</div>
+      <div class="empty-title">No orders yet</div>
+      <div class="empty-sub">Looks like you haven't placed any orders. Start shopping!</div>
+      <a class="cta-btn" href="/">Browse Products</a>
+    </div>
+  {% else %}
+
+    <!-- Summary bar -->
+    {% set total_spent = namespace(val=0) %}
+    {% for o in orders %}
+      {% set total_spent.val = total_spent.val + (o.amount | int) %}
+    {% endfor %}
+
+    <div class="summary-bar">
+      <div class="summary-stat">
+        <div class="summary-label">Total Orders</div>
+        <div class="summary-value">{{ orders | length }}</div>
+      </div>
+      <div class="summary-stat">
+        <div class="summary-label">Total Spent</div>
+        <div class="summary-value">₹{{ total_spent.val }}</div>
+      </div>
+      <div class="summary-stat">
+        <div class="summary-label">Avg Order Value</div>
+        <div class="summary-value">₹{{ (total_spent.val / orders|length) | int }}</div>
+      </div>
+    </div>
+
+    <!-- Order cards -->
+    {% for order in orders %}
+    <div class="order-card">
+      <div class="order-left">
+        <div class="order-icon">🛍️</div>
+        <div>
+          <div class="order-id">Order ID #{{ order.id }}</div>
+          <div class="order-name">Order #{{ loop.revindex }}</div>
+          <div class="order-badge">
+            <span class="status-dot"></span>
+            Delivered
+          </div>
+        </div>
+      </div>
+      <div class="order-right">
+        <div class="order-amount">₹{{ order.amount }}</div>
+        <div class="order-status">
+          <span class="status-dot"></span>
+          Completed
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+
+  {% endif %}
+
+</div>
+
+</body>
+</html>

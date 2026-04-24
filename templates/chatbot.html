@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ARIA — Adaptive Retail Intelligence Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   DESIGN SYSTEM
+═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --ink:      #0a0a0f;
+  --paper:    #111118;
+  --card:     #16161f;
+  --lift:     #1e1e2a;
+  --border:   rgba(255,255,255,0.07);
+  --border2:  rgba(255,255,255,0.13);
+  --lime:     #c6ff4e;
+  --lime-dim: #8ab835;
+  --violet:   #8b5cf6;
+  --rose:     #f43f5e;
+  --sky:      #38bdf8;
+  --amber:    #fbbf24;
+  --text:     #e2e2f0;
+  --muted:    #6b6b8a;
+  --muted2:   #9898b8;
+  --mono:     'DM Mono', monospace;
+  --sans:     'Syne', sans-serif;
+}
+
+html, body {
+  height: 100%; background: var(--ink);
+  color: var(--text); font-family: var(--sans);
+  overflow: hidden;
+}
+
+/* ── LAYOUT ── */
+.shell {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  grid-template-rows: 100vh;
+  height: 100vh;
+}
+
+/* ── SIDEBAR ── */
+.sidebar {
+  background: var(--paper);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  padding: 0; overflow: hidden;
+}
+.sidebar-header {
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.logo {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 4px;
+}
+.logo-mark {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--lime); display: flex; align-items: center;
+  justify-content: center; font-size: 16px; flex-shrink: 0;
+}
+.logo-text {
+  font-size: 1.1rem; font-weight: 800; letter-spacing: -0.02em;
+  color: var(--lime);
+}
+.logo-sub {
+  font-size: 0.65rem; color: var(--muted); font-family: var(--mono);
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+
+/* Agent status */
+.agent-status {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.agent-status-label {
+  font-size: 0.62rem; font-family: var(--mono);
+  color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.agent-pill {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px; border-radius: 8px;
+  background: var(--card); border: 1px solid var(--border);
+  font-size: 0.75rem; font-family: var(--mono);
+  margin-bottom: 4px; color: var(--muted2);
+  transition: all 0.3s;
+}
+.agent-pill.active {
+  border-color: var(--lime); color: var(--lime);
+  background: rgba(198,255,78,0.06);
+}
+.agent-pill.thinking {
+  border-color: var(--violet); color: var(--violet);
+  background: rgba(139,92,246,0.06);
+}
+.agent-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--muted); flex-shrink: 0;
+  transition: background 0.3s;
+}
+.agent-pill.active .agent-dot { background: var(--lime); }
+.agent-pill.thinking .agent-dot {
+  background: var(--violet);
+  animation: blink 0.8s infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+/* Quick commands */
+.quick-section {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  flex: 1; overflow-y: auto;
+}
+.quick-label {
+  font-size: 0.62rem; font-family: var(--mono);
+  color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.quick-cmd {
+  display: block; width: 100%;
+  padding: 8px 12px; border-radius: 8px;
+  background: transparent; border: 1px solid var(--border);
+  color: var(--muted2); font-family: var(--mono); font-size: 0.72rem;
+  cursor: pointer; text-align: left; margin-bottom: 4px;
+  transition: all 0.2s;
+}
+.quick-cmd:hover {
+  background: var(--lift); border-color: var(--border2); color: var(--text);
+}
+.quick-cmd .cmd-tag {
+  display: inline-block; font-size: 0.6rem; padding: 1px 5px;
+  border-radius: 4px; margin-right: 6px; font-weight: 600;
+}
+.tag-new  { background: rgba(198,255,78,0.15);  color: var(--lime); }
+.tag-ai   { background: rgba(139,92,246,0.15);  color: var(--violet); }
+.tag-bell { background: rgba(251,191,36,0.15);  color: var(--amber); }
+.tag-ord  { background: rgba(56,189,248,0.15);  color: var(--sky); }
+
+/* Memory display */
+.memory-section {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+}
+.memory-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 20px;
+  background: var(--card); border: 1px solid var(--border);
+  font-size: 0.65rem; font-family: var(--mono); color: var(--muted2);
+  margin: 2px;
+}
+.memory-chip.lit {
+  border-color: var(--lime); color: var(--lime);
+  background: rgba(198,255,78,0.06);
+}
+
+/* ── MAIN CHAT AREA ── */
+.main {
+  display: flex; flex-direction: column;
+  background: var(--ink); overflow: hidden;
+}
+
+/* Top bar */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  background: var(--paper);
+  flex-shrink: 0;
+}
+.topbar-title {
+  font-size: 0.78rem; font-family: var(--mono); color: var(--muted);
+}
+.topbar-title b { color: var(--text); }
+.topbar-actions { display: flex; gap: 8px; }
+.tb-btn {
+  padding: 6px 14px; border-radius: 8px;
+  background: var(--card); border: 1px solid var(--border);
+  color: var(--muted2); font-family: var(--mono); font-size: 0.7rem;
+  cursor: pointer; transition: all 0.2s; text-decoration: none;
+  display: flex; align-items: center;
+}
+.tb-btn:hover { background: var(--lift); border-color: var(--border2); color: var(--text); }
+
+/* Chat messages */
+.chatbox {
+  flex: 1; overflow-y: auto;
+  padding: 24px;
+  display: flex; flex-direction: column; gap: 20px;
+  scrollbar-width: thin; scrollbar-color: var(--border) transparent;
+}
+.chatbox::-webkit-scrollbar { width: 3px; }
+.chatbox::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* Welcome screen */
+.welcome-screen {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; flex: 1; gap: 24px; padding: 40px;
+  text-align: center;
+}
+.welcome-title {
+  font-size: 2.2rem; font-weight: 800; letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+.welcome-title .hl { color: var(--lime); }
+.welcome-sub { color: var(--muted2); font-size: 0.9rem; max-width: 420px; line-height: 1.6; }
+.welcome-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.w-chip {
+  padding: 8px 16px; border-radius: 24px;
+  background: var(--card); border: 1px solid var(--border);
+  color: var(--muted2); font-size: 0.78rem; cursor: pointer;
+  transition: all 0.2s; font-family: var(--mono);
+}
+.w-chip:hover { background: var(--lift); border-color: var(--lime); color: var(--lime); }
+
+/* User message */
+.msg-user { display: flex; justify-content: flex-end; }
+.bubble-user {
+  background: var(--lime); color: var(--ink);
+  padding: 10px 16px; border-radius: 18px 18px 4px 18px;
+  max-width: 65%; font-size: 0.88rem; font-weight: 600;
+  word-break: break-word;
+}
+
+/* AI message */
+.msg-ai { display: flex; gap: 12px; align-items: flex-start; }
+.ai-mark {
+  width: 30px; height: 30px; flex-shrink: 0;
+  background: var(--lime); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; margin-top: 2px;
+}
+.bubble-ai {
+  background: var(--card); border: 1px solid var(--border);
+  padding: 14px 18px; border-radius: 4px 18px 18px 18px;
+  max-width: 92%; font-size: 0.86rem; color: var(--text);
+  line-height: 1.65; word-break: break-word;
+}
+
+/* Loading */
+.typing { display: flex; gap: 5px; align-items: center; padding: 4px 0; }
+.t-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--lime); animation: tdot 1.2s infinite;
+}
+.t-dot:nth-child(2){animation-delay:0.2s}
+.t-dot:nth-child(3){animation-delay:0.4s}
+@keyframes tdot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+
+/* ── PRODUCT CARDS ── */
+.product-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.product-card {
+  background: var(--lift); border: 1px solid var(--border);
+  border-radius: 12px; padding: 10px; width: 148px;
+  font-size: 0.76rem; flex-shrink: 0;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.product-card:hover { border-color: var(--lime); transform: translateY(-2px); }
+.product-card img {
+  width: 100%; height: 120px; object-fit: cover;
+  border-radius: 8px; margin-bottom: 8px; display: block;
+  background: var(--card);
+}
+.p-name {
+  font-weight: 600; color: var(--text); margin-bottom: 3px;
+  overflow: hidden; display: -webkit-box;
+  -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 2.4em;
+  font-size: 0.74rem; line-height: 1.3;
+}
+.p-price {
+  color: var(--lime); font-weight: 700; margin-bottom: 3px;
+  font-size: 0.86rem; font-family: var(--mono);
+}
+.p-meta { color: var(--muted); font-size: 0.68rem; margin-bottom: 8px; font-family: var(--mono); }
+.p-actions { display: flex; gap: 4px; }
+.btn-v {
+  flex: 1; padding: 5px 0; border: 1px solid var(--border);
+  background: transparent; color: var(--muted2); border-radius: 6px;
+  font-size: 0.67rem; cursor: pointer; font-family: inherit;
+  transition: all 0.15s; text-align: center; text-decoration: none;
+  display: flex; align-items: center; justify-content: center;
+}
+.btn-a {
+  flex: 1; padding: 5px 0; border: 1px solid var(--lime);
+  background: rgba(198,255,78,0.08); color: var(--lime); border-radius: 6px;
+  font-size: 0.67rem; cursor: pointer; font-family: inherit;
+  transition: all 0.15s;
+}
+.btn-v:hover { background: var(--lift); color: var(--text); }
+.btn-a:hover { background: rgba(198,255,78,0.18); }
+
+/* ── ORDER CARDS ── */
+.order-card-chat {
+  background: var(--lift); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 16px; width: 200px;
+  font-size: 0.76rem; flex-shrink: 0;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.order-card-chat:hover { border-color: var(--sky); transform: translateY(-2px); }
+.order-icon-large {
+  width: 48px; height: 48px; border-radius: 10px;
+  background: rgba(56,189,248,0.08);
+  border: 1px solid rgba(56,189,248,0.2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; margin-bottom: 10px;
+}
+.order-num-badge {
+  display: inline-block; font-size: 0.6rem; padding: 2px 6px;
+  border-radius: 4px; margin-bottom: 5px;
+  background: rgba(56,189,248,0.12);
+  border: 1px solid rgba(56,189,248,0.25);
+  color: var(--sky); font-family: var(--mono);
+}
+.order-amt {
+  font-size: 1.1rem; font-weight: 800;
+  color: var(--sky); font-family: var(--mono);
+  margin-bottom: 6px;
+}
+.order-status-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 0.62rem; font-family: var(--mono);
+  color: var(--lime);
+}
+.order-status-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--lime); }
+
+/* ── WISHLIST NOTIFICATION BANNER ── */
+.wishlist-alert-banner {
+  border: 1px solid rgba(198,255,78,0.4) !important;
+  background: rgba(198,255,78,0.04) !important;
+}
+.wishlist-alert-title {
+  font-size: 0.92rem; font-weight: 700; color: var(--lime);
+  margin-bottom: 4px; display: flex; align-items: center; gap: 8px;
+}
+.wishlist-alert-sub {
+  font-size: 0.78rem; color: var(--muted2); margin-bottom: 14px; line-height: 1.5;
+}
+.wishlist-cta-row {
+  margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap;
+}
+.wishlist-btn-secondary {
+  padding: 9px 18px;
+  background: rgba(198,255,78,0.1);
+  border: 1px solid rgba(198,255,78,0.4);
+  color: var(--lime); border-radius: 8px; cursor: pointer;
+  font-family: var(--mono); font-size: 0.78rem;
+  transition: all 0.2s;
+}
+.wishlist-btn-secondary:hover { background: rgba(198,255,78,0.2); }
+.wishlist-btn-primary {
+  padding: 9px 18px; background: var(--lime);
+  border: none; color: var(--ink); border-radius: 8px;
+  cursor: pointer; font-weight: 700; font-size: 0.78rem;
+  transition: opacity 0.2s;
+}
+.wishlist-btn-primary:hover { opacity: 0.85; }
+.wishlist-card-badge {
+  display: inline-block; font-size: 0.6rem; padding: 2px 6px;
+  border-radius: 4px; margin-bottom: 5px;
+  background: rgba(198,255,78,0.15); color: var(--lime);
+  font-family: var(--mono); font-weight: 600;
+}
+
+/* Match score pill */
+.match-score-pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 20px;
+  background: rgba(198,255,78,0.1);
+  border: 1px solid rgba(198,255,78,0.3);
+  font-size: 0.62rem; font-family: var(--mono); color: var(--lime);
+  margin-bottom: 5px;
+}
+
+/* Why box */
+.match-why-box {
+  margin-top: 6px; padding: 7px 9px;
+  background: rgba(198,255,78,0.04);
+  border: 1px solid rgba(198,255,78,0.15);
+  border-radius: 8px; font-size: 0.65rem;
+  font-family: var(--mono); color: var(--muted2);
+  line-height: 1.5; display: none;
+}
+.match-why-box.open { display: block; }
+.match-why-toggle {
+  width: 100%; padding: 4px 0;
+  background: transparent; border: 1px solid rgba(198,255,78,0.2);
+  border-radius: 6px; color: var(--lime); font-family: var(--mono);
+  font-size: 0.62rem; cursor: pointer; margin-top: 4px;
+  transition: all 0.2s;
+}
+.match-why-toggle:hover { background: rgba(198,255,78,0.08); }
+
+/* ── PROACTIVE SUGGESTION BANNER ── */
+.proactive-banner {
+  margin-top: 14px; padding: 12px 16px;
+  background: rgba(198,255,78,0.04);
+  border: 1px solid rgba(198,255,78,0.2);
+  border-radius: 10px;
+}
+.proactive-banner-text {
+  font-size: 0.78rem; color: var(--muted2); line-height: 1.5; margin-bottom: 10px;
+}
+.proactive-banner-text b { color: var(--lime); }
+.proactive-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.p-action-btn {
+  padding: 6px 14px; border-radius: 8px;
+  background: rgba(198,255,78,0.1); border: 1px solid rgba(198,255,78,0.3);
+  color: var(--lime); font-size: 0.72rem; font-family: var(--mono);
+  cursor: pointer; transition: all 0.2s;
+}
+.p-action-btn:hover { background: rgba(198,255,78,0.2); }
+
+/* ── ORDER SUCCESS ── */
+.order-success-card {
+  background: linear-gradient(135deg, #0a1a0d, #0d1020);
+  border: 1px solid var(--lime); border-radius: 14px;
+  padding: 24px; text-align: center; margin-top: 4px;
+}
+.order-tick { font-size: 2.4rem; margin-bottom: 10px; }
+.order-title { color: var(--lime); font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; }
+.order-sub { color: var(--muted2); font-size: 0.82rem; margin-bottom: 14px; }
+.order-btn {
+  display: inline-block; padding: 10px 24px;
+  background: var(--lime); color: var(--ink);
+  border-radius: 10px; text-decoration: none;
+  font-weight: 700; font-size: 0.88rem;
+}
+
+/* ── INPUT BAR ── */
+.input-area {
+  flex-shrink: 0; border-top: 1px solid var(--border);
+  background: var(--paper);
+}
+.voice-status-bar {
+  display: none; padding: 6px 24px; font-size: 0.72rem;
+  font-family: var(--mono); color: var(--rose);
+  border-bottom: 1px solid var(--border);
+  background: rgba(244,63,94,0.05);
+  animation: rpulse 1s infinite;
+}
+@keyframes rpulse { 0%,100%{opacity:1}50%{opacity:0.5} }
+.input-bar {
+  display: flex; gap: 8px; align-items: center;
+  padding: 12px 16px;
+}
+.input-bar input {
+  flex: 1; padding: 11px 16px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 10px; color: var(--text);
+  font-family: var(--sans); font-size: 0.9rem;
+  transition: border-color 0.2s;
+}
+.input-bar input:focus { outline: none; border-color: var(--lime); }
+.input-bar input::placeholder { color: var(--muted); }
+.send-btn {
+  padding: 11px 20px; background: var(--lime);
+  border: none; border-radius: 10px; color: var(--ink);
+  font-weight: 700; font-family: var(--sans); font-size: 0.88rem;
+  cursor: pointer; flex-shrink: 0; transition: opacity 0.2s;
+}
+.send-btn:hover { opacity: 0.85; }
+
+/* ═══ EXPLAINABLE RECS ═══ */
+.why-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin-top: 6px; padding: 4px 8px;
+  background: rgba(139,92,246,0.12);
+  border: 1px solid rgba(139,92,246,0.3);
+  border-radius: 20px; cursor: pointer;
+  font-size: 0.65rem; font-family: var(--mono);
+  color: var(--violet); transition: all 0.2s;
+  width: 100%; justify-content: center;
+}
+.why-badge:hover { background: rgba(139,92,246,0.25); border-color: var(--violet); }
+.why-tooltip {
+  display: none; margin-top: 6px; padding: 8px 10px;
+  background: rgba(139,92,246,0.08);
+  border: 1px solid rgba(139,92,246,0.25);
+  border-radius: 8px; font-size: 0.7rem;
+  font-family: var(--mono); color: var(--muted2);
+  line-height: 1.5; animation: fadeSlideIn 0.2s ease;
+}
+.why-tooltip.open { display: block; }
+.why-bullet { display: flex; gap: 6px; margin-bottom: 4px; }
+.why-bullet:last-child { margin-bottom: 0; }
+.why-bullet-dot { color: var(--violet); flex-shrink: 0; margin-top: 1px; }
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.mood-reasoning-banner {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 14px; margin-bottom: 14px;
+  background: rgba(198,255,78,0.05);
+  border: 1px solid rgba(198,255,78,0.2);
+  border-radius: 10px;
+}
+.mood-icon { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+.mood-text { font-size: 0.78rem; color: var(--muted2); line-height: 1.5; }
+.mood-text b { color: var(--lime); }
+.signals-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.signal-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 9px; border-radius: 20px;
+  background: var(--card); border: 1px solid var(--border);
+  font-size: 0.65rem; font-family: var(--mono); color: var(--muted2);
+}
+.signal-chip.active {
+  border-color: rgba(198,255,78,0.4);
+  color: var(--lime); background: rgba(198,255,78,0.06);
+}
+.profile-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 18px; margin-top: 4px;
+}
+.profile-title {
+  font-size: 0.78rem; font-family: var(--mono);
+  color: var(--muted); letter-spacing: 0.08em;
+  text-transform: uppercase; margin-bottom: 14px;
+}
+.profile-stat {
+  display: flex; justify-content: space-between;
+  padding: 8px 0; border-bottom: 1px solid var(--border);
+  font-size: 0.8rem;
+}
+.profile-stat:last-child { border-bottom: none; }
+.profile-stat-label { color: var(--muted2); font-family: var(--mono); font-size: 0.72rem; }
+.profile-stat-value { color: var(--lime); font-weight: 600; font-family: var(--mono); }
+.cs-done-card {
+  background: linear-gradient(135deg, rgba(198,255,78,0.06), rgba(139,92,246,0.06));
+  border: 1px solid rgba(198,255,78,0.3);
+  border-radius: 14px; padding: 20px; margin-top: 4px;
+}
+.cs-done-title { color: var(--lime); font-weight: 700; font-size: 1rem; margin-bottom: 8px; }
+.cs-done-body  { color: var(--muted2); font-size: 0.82rem; line-height: 1.6; }
+.cs-done-body b { color: var(--text); }
+.cold-start-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.75); backdrop-filter: blur(8px);
+  z-index: 1000; display: flex; align-items: center; justify-content: center;
+  animation: fadeIn 0.3s ease;
+}
+.cold-start-overlay.hidden { display: none; }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.cold-start-card {
+  background: var(--paper); border: 1px solid var(--border2);
+  border-radius: 20px; padding: 32px; max-width: 440px; width: 90%;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.6);
+  animation: slideUp 0.35s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes slideUp {
+  from { transform: translateY(30px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+.cs-progress { display: flex; gap: 6px; margin-bottom: 24px; }
+.cs-dot {
+  height: 3px; flex: 1; border-radius: 3px;
+  background: var(--border); transition: background 0.3s;
+}
+.cs-dot.done   { background: var(--lime); }
+.cs-dot.active { background: var(--violet); }
+.cs-emoji  { font-size: 2rem; margin-bottom: 12px; }
+.cs-question {
+  font-size: 1.05rem; font-weight: 700; color: var(--text);
+  line-height: 1.4; margin-bottom: 6px;
+}
+.cs-question b { color: var(--lime); }
+.cs-sub { font-size: 0.78rem; color: var(--muted2); margin-bottom: 22px; }
+.cs-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cs-option {
+  padding: 12px 10px; border-radius: 12px;
+  background: var(--card); border: 1px solid var(--border);
+  color: var(--muted2); font-size: 0.84rem; font-weight: 600;
+  cursor: pointer; text-align: center; transition: all 0.2s;
+  font-family: var(--sans);
+}
+.cs-option:hover {
+  background: var(--lift); border-color: var(--lime);
+  color: var(--lime); transform: translateY(-2px);
+}
+.cs-option.selected {
+  background: rgba(198,255,78,0.1);
+  border-color: var(--lime); color: var(--lime);
+}
+.cs-skip {
+  margin-top: 18px; text-align: center;
+  font-size: 0.72rem; color: var(--muted); cursor: pointer;
+  font-family: var(--mono); text-decoration: underline;
+}
+.cs-skip:hover { color: var(--muted2); }
+.icon-btn {
+  width: 40px; height: 40px; background: var(--card);
+  border: 1px solid var(--border); border-radius: 10px;
+  color: var(--muted); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s; flex-shrink: 0;
+  font-family: var(--mono); font-weight: 600; font-size: 0.75rem;
+}
+.icon-btn:hover { background: var(--lift); border-color: var(--border2); color: var(--text); }
+.icon-btn.active { background: rgba(244,63,94,0.12); border-color: var(--rose); color: var(--rose); }
+.wishlist-saved-card {
+  background: linear-gradient(135deg, rgba(251,191,36,0.05), rgba(139,92,246,0.05));
+  border: 1px solid rgba(251,191,36,0.3);
+  border-radius: 14px; padding: 16px; margin-top: 4px;
+}
+.wishlist-saved-title { color: var(--amber); font-weight: 700; font-size: 0.92rem; margin-bottom: 8px; }
+.wishlist-saved-body  { color: var(--muted2); font-size: 0.82rem; line-height: 1.6; }
+.wishlist-saved-body b { color: var(--text); }
+.wishlist-req-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.wishlist-req-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 20px;
+  background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.3);
+  font-size: 0.68rem; font-family: var(--mono); color: var(--amber);
+}
+</style>
+</head>
+<body>
+
+<!-- COLD START MODAL -->
+<div class="cold-start-overlay hidden" id="cs-overlay">
+  <div class="cold-start-card">
+    <div class="cs-progress" id="cs-progress">
+      <div class="cs-dot active" id="cs-dot-0"></div>
+      <div class="cs-dot"       id="cs-dot-1"></div>
+      <div class="cs-dot"       id="cs-dot-2"></div>
+    </div>
+    <div class="cs-emoji"    id="cs-emoji">👋</div>
+    <div class="cs-question" id="cs-question">Loading…</div>
+    <div class="cs-sub">This helps us personalise your feed instantly.</div>
+    <div class="cs-options"  id="cs-options"></div>
+    <div class="cs-skip" onclick="skipColdStart()">Skip for now →</div>
+  </div>
+</div>
+
+<!-- MAIN SHELL -->
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-mark">🧠</div>
+        <div>
+          <div class="logo-text">ARIA</div>
+        </div>
+      </div>
+      <div class="logo-sub">Adaptive Retail Intelligence Agent</div>
+    </div>
+
+    <div class="agent-status">
+      <div class="agent-status-label">Agent Network</div>
+      <div class="agent-pill active" id="pill-orchestrator"><div class="agent-dot"></div> Orchestrator</div>
+      <div class="agent-pill"        id="pill-search">      <div class="agent-dot"></div> Search Agent</div>
+      <div class="agent-pill"        id="pill-recommend">   <div class="agent-dot"></div> Recommend Agent</div>
+      <div class="agent-pill"        id="pill-memory">      <div class="agent-dot"></div> Memory Agent</div>
+      <div class="agent-pill"        id="pill-proactive">   <div class="agent-dot"></div> Proactive Agent</div>
+      <div class="agent-pill"        id="pill-wishlist">    <div class="agent-dot"></div> Wishlist Agent</div>
+    </div>
+
+    <div class="quick-section">
+      <div class="quick-label">Quick Commands</div>
+      <button class="quick-cmd" onclick="fillInput('show all products')">🗂 All products</button>
+      <button class="quick-cmd" onclick="fillInput('recommend something for me')">
+        <span class="cmd-tag tag-ai">AI</span>My picks
+      </button>
+      <button class="quick-cmd" onclick="fillInput('my profile')">
+        <span class="cmd-tag tag-new">NEW</span>My intelligence
+      </button>
+      <button class="quick-cmd" onclick="fillInput('I am feeling excited today')">
+        <span class="cmd-tag tag-ai">AI</span>Mood picks
+      </button>
+      <button class="quick-cmd" onclick="fillInput('office look for women')">
+        <span class="cmd-tag tag-ai">AI</span>Office look
+      </button>
+      <button class="quick-cmd" onclick="fillInput('wedding outfit for men')">
+        <span class="cmd-tag tag-ai">AI</span>Wedding look
+      </button>
+      <button class="quick-cmd" onclick="fillInput('cotton shirt under 400')">💰 Under ₹400</button>
+      <button class="quick-cmd" onclick="fillInput('women saree')">👗 Women saree</button>
+      <button class="quick-cmd" onclick="fillInput('view cart')">🛒 View cart</button>
+      <button class="quick-cmd" onclick="fillInput('checkout')">✅ Checkout</button>
+      <button class="quick-cmd" onclick="fillInput('my wishlist')">
+        <span class="cmd-tag tag-bell">🔔</span>My wishlist
+      </button>
+      <!-- ── NEW: My Orders ── -->
+      <button class="quick-cmd" onclick="fillInput('show my orders')">
+        <span class="cmd-tag tag-ord">📦</span>My orders
+      </button>
+    </div>
+
+    <div class="memory-section">
+      <div class="agent-status-label" style="margin-bottom:8px">Learned Preferences</div>
+      <div id="memory-chips">
+        <div class="memory-chip">No data yet</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title">
+        <b>Multi-Agent Shopping Intelligence</b> &nbsp;·&nbsp; Session active
+      </div>
+      <div class="topbar-actions">
+        <a class="tb-btn" href="/orders" target="_blank">📦 Orders</a>
+        <button class="tb-btn" id="mic-btn" onclick="toggleVoice()" title="Voice">🎙️ Voice</button>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="voice-status-bar" id="voice-status">🔴 Listening…</div>
+      <div id="chatbox-wrapper" style="display:none"></div>
+      <div class="input-bar">
+        <input type="text" id="msg"
+          placeholder="Search, recommend, show my orders, wishlist, my profile…"
+          onkeypress="handleEnter(event)">
+        <button class="send-btn" onclick="send()">Send ↗</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LAYOUT FIX -->
+<style>
+.shell        { grid-template-rows: 100vh; }
+.main         { height: 100vh; }
+.input-area   { display: flex; flex-direction: column; }
+#chatbox-wrapper { display: none !important; }
+</style>
+
+<!-- INJECT CHATBOX -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const main   = document.querySelector(".main");
+  const inputA = main.querySelector(".input-area");
+
+  const box = document.createElement("div");
+  box.id = "chatbox";
+  box.className = "chatbox";
+  box.style.flex = "1";
+  box.style.overflowY = "auto";
+
+  box.innerHTML = `
+    <div class="welcome-screen" id="welcome-screen">
+      <div class="welcome-title">
+        Your <span class="hl">AI stylist</span><br>knows your taste.
+      </div>
+      <p class="welcome-sub">
+        ARIA learns from every search, explains why it recommends each product,
+        saves your wishlist, and alerts you the moment a matching product arrives.
+      </p>
+      <div class="welcome-chips">
+        <div class="w-chip" onclick="fillInput('show all products')">🗂 All products</div>
+        <div class="w-chip" onclick="fillInput('recommend something for me')">⭐ My picks</div>
+        <div class="w-chip" onclick="fillInput('women saree')">👗 Women saree</div>
+        <div class="w-chip" onclick="fillInput('my profile')">🧠 My intelligence</div>
+        <div class="w-chip" onclick="fillInput('cotton shirt under 300')">💰 Budget picks</div>
+        <div class="w-chip" onclick="fillInput('I am going to a party')">🎉 Party looks</div>
+        <div class="w-chip" onclick="fillInput('my wishlist')">🔔 My wishlist</div>
+        <div class="w-chip" onclick="fillInput('show my orders')">📦 My orders</div>
+      </div>
+    </div>`;
+
+  main.insertBefore(box, inputA);
+  main.style.overflow = "hidden";
+  document.getElementById("msg").focus();
+
+  setTimeout(checkWishlistNotifications, 800);
+});
+</script>
+
+<script>
+// ─── AGENT PILLS ────────────────────────────────────────────────────────────
+const AGENT_PILLS = {
+  search:       "pill-search",
+  recommend:    "pill-recommend",
+  memory:       "pill-memory",
+  proactive:    "pill-proactive",
+  orchestrator: "pill-orchestrator",
+  wishlist:     "pill-wishlist",
+};
+
+function setAgentThinking(key) {
+  Object.values(AGENT_PILLS).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove("active","thinking");
+  });
+  const orch = document.getElementById("pill-orchestrator");
+  if (orch) orch.classList.add("active");
+  if (key && AGENT_PILLS[key]) {
+    const el = document.getElementById(AGENT_PILLS[key]);
+    if (el) el.classList.add("thinking");
+  }
+}
+
+function setAgentDone(key) {
+  Object.values(AGENT_PILLS).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove("active","thinking");
+  });
+  const orch = document.getElementById("pill-orchestrator");
+  if (orch) orch.classList.add("active");
+  if (key && AGENT_PILLS[key]) {
+    const el = document.getElementById(AGENT_PILLS[key]);
+    if (el) el.classList.add("active");
+  }
+}
+
+function updateMemoryChips(data) {
+  const container = document.getElementById("memory-chips");
+  if (!container || !data) return;
+  const memory = data._memory || {};
+  const chips  = [];
+  if (memory.gender)      chips.push({ label: memory.gender,            lit: true  });
+  if (memory.colour)      chips.push({ label: "❤ " + memory.colour,    lit: true  });
+  if (memory.category)    chips.push({ label: memory.category,          lit: false });
+  if (memory.max_price)   chips.push({ label: "≤₹" + memory.max_price, lit: false });
+  if (memory.style)       chips.push({ label: memory.style,             lit: false });
+  if (memory.query_count) chips.push({ label: memory.query_count + " searches", lit: false });
+  if (chips.length === 0) return;
+  container.innerHTML = chips.map(c =>
+    `<div class="memory-chip ${c.lit ? 'lit' : ''}">${c.label}</div>`
+  ).join("");
+}
+
+// ─── WISHLIST NOTIFICATION CHECK ────────────────────────────────────────────
+async function checkWishlistNotifications() {
+  try {
+    const res   = await fetch("/chat_init");
+    const data  = await res.json();
+    const notifs = data.notifications || [];
+    if (!notifs.length) return;
+
+    const ws = document.getElementById("welcome-screen");
+    if (ws) ws.remove();
+
+    const bubble = _makeBubble();
+    bubble.classList.add("wishlist-alert-banner");
+
+    const header = document.createElement("div");
+    header.innerHTML = `
+      <div class="wishlist-alert-title">
+        🔔 Wishlist Alert — ${notifs.length} product${notifs.length > 1 ? 's' : ''} you wanted
+        ${notifs.length > 1 ? 'are' : 'is'} now available!
+      </div>
+      <div class="wishlist-alert-sub">
+        The agent matched your saved requirements (80%+ match) and
+        automatically added ${notifs.length > 1 ? 'them' : 'it'} to your cart.
+        Review below!
+      </div>`;
+    bubble.appendChild(header);
+
+    const grid = document.createElement("div");
+    grid.className = "product-grid";
+    notifs.forEach(p => grid.appendChild(buildWishlistNotifCard(p)));
+    bubble.appendChild(grid);
+
+    const cta = document.createElement("div");
+    cta.className = "wishlist-cta-row";
+    cta.innerHTML = `
+      <button class="wishlist-btn-secondary" onclick="fillInput('view cart')">🛒 View Cart</button>
+      <button class="wishlist-btn-primary"   onclick="fillInput('checkout')">✅ Checkout Now</button>
+      <button class="wishlist-btn-secondary" onclick="fillInput('my wishlist')">📋 My Wishlists</button>`;
+    bubble.appendChild(cta);
+
+    _appendBubble(bubble);
+    setAgentDone("wishlist");
+  } catch(e) {
+    console.error("Wishlist notification check failed:", e);
+  }
+}
+
+// Build wishlist notification card with match score + explanation
+function buildWishlistNotifCard(p) {
+  const card = document.createElement("div");
+  card.className = "product-card";
+  card.style.width = "170px";
+
+  // Wishlist badge
+  const badge = document.createElement("div");
+  badge.className = "wishlist-card-badge";
+  badge.textContent = "🔔 Wishlist match";
+  card.appendChild(badge);
+
+  // Match score pill
+  const score = p.match_score || 0;
+  if (score > 0) {
+    const scorePill = document.createElement("div");
+    scorePill.className = "match-score-pill";
+    scorePill.innerHTML = `⚡ ${score}% match`;
+    card.appendChild(scorePill);
+  }
+
+  const img = document.createElement("img");
+  img.src = `/uploads/${p.image}`; img.alt = p.name;
+  img.onerror = function () { this.style.display = "none"; };
+  card.appendChild(img);
+
+  const name = document.createElement("div");
+  name.className = "p-name"; name.textContent = p.name;
+  card.appendChild(name);
+
+  const price = document.createElement("div");
+  price.className = "p-price"; price.textContent = `₹${p.price}`;
+  card.appendChild(price);
+
+  const meta = document.createElement("div");
+  meta.className = "p-meta";
+  meta.textContent = [p.colour, p.fabric].filter(Boolean).join(" · ");
+  card.appendChild(meta);
+
+  const actions = document.createElement("div");
+  actions.className = "p-actions";
+  const vBtn = document.createElement("a");
+  vBtn.className = "btn-v"; vBtn.href = `/product/${p.id}`; vBtn.target = "_blank";
+  vBtn.textContent = "View"; actions.appendChild(vBtn);
+  const aBtn = document.createElement("button");
+  aBtn.className = "btn-a"; aBtn.textContent = "Add again";
+  aBtn.onclick = () => fillInput(`add ${p.id} to cart`);
+  actions.appendChild(aBtn);
+  card.appendChild(actions);
+
+  // Why explanation toggle
+  const explanation = p.match_explanation || "";
+  if (explanation) {
+    const toggle = document.createElement("button");
+    toggle.className = "match-why-toggle";
+    toggle.textContent = "🔍 Why added to cart?";
+
+    const whyBox = document.createElement("div");
+    whyBox.className = "match-why-box";
+
+    // Parse explanation: "You asked for: X | Match: Y% | Why: Z"
+    const parts = explanation.split(" | ");
+    let html = "";
+    parts.forEach(part => {
+      if (part.startsWith("You asked for:")) {
+        html += `<div style="color:var(--lime);margin-bottom:4px">📋 ${part}</div>`;
+      } else if (part.startsWith("Match:")) {
+        html += `<div style="color:var(--lime);margin-bottom:4px">⚡ ${part}</div>`;
+      } else if (part.startsWith("Why:")) {
+        const reasons = part.replace("Why: ","").split(" • ");
+        html += reasons.map(r => `<div>✓ ${r}</div>`).join("");
+      }
+    });
+    whyBox.innerHTML = html || explanation;
+
+    toggle.onclick = () => {
+      const open = whyBox.classList.toggle("open");
+      toggle.textContent = open ? "▲ Hide explanation" : "🔍 Why added to cart?";
+    };
+
+    card.appendChild(toggle);
+    card.appendChild(whyBox);
+  }
+
+  return card;
+}
+
+// ─── CHAT CORE ───────────────────────────────────────────────────────────────
+function handleEnter(e) { if (e.key === "Enter") send(); }
+
+function fillInput(txt) {
+  document.getElementById("msg").value = txt;
+  send(txt);
+}
+
+function send(overrideMsg) {
+  const input = document.getElementById("msg");
+  const msg   = (overrideMsg || input.value).trim();
+  if (!msg) return;
+
+  const ws = document.getElementById("welcome-screen");
+  if (ws) ws.remove();
+
+  appendUserMsg(msg);
+  input.value = "";
+
+  const q = msg.toLowerCase();
+  let thinking = "search";
+  if (q.includes("recommend") || q.includes("suggest") || q.includes("for me") || q.includes("my picks"))
+    thinking = "recommend";
+  else if (q.includes("profile") || q.includes("history") || q.includes("preference") || q.includes("stats"))
+    thinking = "memory";
+  else if (q.includes("party") || q.includes("wedding") || q.includes("mood") || q.includes("feeling"))
+    thinking = "proactive";
+  else if (q.includes("wishlist") || q.includes("notify") || q.includes("alert") || q.includes("when available"))
+    thinking = "wishlist";
+  else if (q.includes("order") || q.includes("purchase"))
+    thinking = "memory";
+
+  setAgentThinking(thinking);
+  const loadId = appendLoading();
+
+  fetch("/chat", {
+    method:  "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body:    "msg=" + encodeURIComponent(msg),
+  })
+  .then(r => r.json())
+  .then(data => {
+    removeLoading(loadId);
+    setAgentDone(thinking);
+    renderAIResponse(data);
+    fetch("/chat", {
+      method:  "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body:    "msg=__memory_ping__",
+    }).then(r => r.json()).then(d => updateMemoryChips(d)).catch(() => {});
+  })
+  .catch(err => {
+    removeLoading(loadId);
+    setAgentDone(null);
+    appendAIText("⚠️ Error contacting server. Is Flask running?");
+    console.error(err);
+  });
+}
+
+// ─── STANDARD PRODUCT CARD ───────────────────────────────────────────────────
+function buildProductCard(p) {
+  const card = document.createElement("div");
+  card.className = "product-card";
+
+  const img = document.createElement("img");
+  img.src = `/uploads/${p.image}`; img.alt = p.name;
+  img.onerror = function () { this.style.display = "none"; };
+  card.appendChild(img);
+
+  const name = document.createElement("div");
+  name.className = "p-name"; name.textContent = p.name;
+  card.appendChild(name);
+
+  const price = document.createElement("div");
+  price.className = "p-price"; price.textContent = `₹${p.price}`;
+  card.appendChild(price);
+
+  const meta = document.createElement("div");
+  meta.className = "p-meta";
+  meta.textContent = [p.colour, p.fabric].filter(Boolean).join(" · ");
+  card.appendChild(meta);
+
+  if (p.viewed_at) {
+    const te = document.createElement("div");
+    te.style.cssText = "font-size:0.65rem;color:var(--muted);margin-bottom:6px;font-family:var(--mono)";
+    te.textContent = "👁 " + (p.viewed_at.split(" ")[1] || p.viewed_at).substring(0, 5);
+    card.appendChild(te);
+  }
+
+  const actions = document.createElement("div");
+  actions.className = "p-actions";
+  const vBtn = document.createElement("a");
+  vBtn.className = "btn-v"; vBtn.href = `/product/${p.id}`; vBtn.target = "_blank";
+  vBtn.textContent = "View"; actions.appendChild(vBtn);
+  const aBtn = document.createElement("button");
+  aBtn.className = "btn-a"; aBtn.textContent = "Add";
+  aBtn.onclick = () => fillInput(`add ${p.id} to cart`);
+  actions.appendChild(aBtn);
+  card.appendChild(actions);
+  return card;
+}
+
+// ─── EXPLAIN CARD ─────────────────────────────────────────────────────────────
+function buildExplainCard(p) {
+  const card = document.createElement("div");
+  card.className = "product-card";
+  card.style.width = "160px";
+
+  const img = document.createElement("img");
+  img.src = `/uploads/${p.image}`; img.alt = p.name;
+  img.onerror = function () { this.style.display = "none"; };
+  card.appendChild(img);
+
+  const name = document.createElement("div");
+  name.className = "p-name"; name.textContent = p.name;
+  card.appendChild(name);
+
+  const price = document.createElement("div");
+  price.className = "p-price"; price.textContent = `₹${p.price}`;
+  card.appendChild(price);
+
+  const meta = document.createElement("div");
+  meta.className = "p-meta";
+  meta.textContent = [p.colour, p.fabric].filter(Boolean).join(" · ");
+  card.appendChild(meta);
+
+  const actions = document.createElement("div");
+  actions.className = "p-actions";
+  const vBtn = document.createElement("a");
+  vBtn.className = "btn-v"; vBtn.href = `/product/${p.id}`; vBtn.target = "_blank";
+  vBtn.textContent = "View"; actions.appendChild(vBtn);
+  const aBtn = document.createElement("button");
+  aBtn.className = "btn-a"; aBtn.textContent = "Add";
+  aBtn.onclick = () => fillInput(`add ${p.id} to cart`);
+  actions.appendChild(aBtn);
+  card.appendChild(actions);
+
+  const whyBadge = document.createElement("button");
+  whyBadge.className = "why-badge";
+  whyBadge.innerHTML = `🔍 Why am I seeing this?`;
+  const tooltip = document.createElement("div");
+  tooltip.className = "why-tooltip";
+  const reasons = (p.why || "Recommended based on your activity.").split("  •  ");
+  reasons.forEach(r => {
+    if (!r.trim()) return;
+    const bullet = document.createElement("div");
+    bullet.className = "why-bullet";
+    bullet.innerHTML = `<span class="why-bullet-dot">▸</span><span>${r.trim()}</span>`;
+    tooltip.appendChild(bullet);
+  });
+  whyBadge.onclick = (e) => {
+    e.stopPropagation();
+    const isOpen = tooltip.classList.toggle("open");
+    whyBadge.innerHTML = isOpen ? `▲ Hide reasoning` : `🔍 Why am I seeing this?`;
+  };
+  card.appendChild(whyBadge);
+  card.appendChild(tooltip);
+  return card;
+}
+
+// ─── ORDER CARD (for "show my orders") ───────────────────────────────────────
+function buildOrderCard(o, index) {
+  const card = document.createElement("div");
+  card.className = "order-card-chat";
+
+  const icon = document.createElement("div");
+  icon.className = "order-icon-large";
+  icon.textContent = "🛍️";
+  card.appendChild(icon);
+
+  const badge = document.createElement("div");
+  badge.className = "order-num-badge";
+  badge.textContent = `Order #${o.id}`;
+  card.appendChild(badge);
+
+  const amt = document.createElement("div");
+  amt.className = "order-amt";
+  amt.textContent = `₹${o.price || o.amount || "0"}`;
+  card.appendChild(amt);
+
+  const status = document.createElement("div");
+  status.className = "order-status-chip";
+  status.innerHTML = `<span class="order-status-dot"></span> Delivered`;
+  card.appendChild(status);
+
+  return card;
+}
+
+// ─── MAIN RENDER DISPATCHER ──────────────────────────────────────────────────
+function renderAIResponse(data) {
+  const type  = data.type  || "text";
+  const reply = data.reply || "";
+
+  if (type === "cold_start_question") {
+    showColdStartModal(data); return;
+  }
+  if (type === "cold_start_done") {
+    closeColdStartModal();
+    const bubble = _makeBubble();
+    bubble.innerHTML = `
+      <div class="cs-done-card">
+        <div class="cs-done-title">✅ Profile Bootstrapped!</div>
+        <div class="cs-done-body">${
+          (data.message || "").replace(/\*\*(.*?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")
+        }</div>
+      </div>`;
+    _appendBubble(bubble);
+    setTimeout(() => fillInput("recommend something for me"), 900);
+    return;
+  }
+  if (type === "wishlist_saved") {
+    const bubble = _makeBubble();
+    const req    = data.requirements || {};
+    const chips  = [];
+    if (req.colour)    chips.push(req.colour);
+    if (req.fabric)    chips.push(req.fabric);
+    if (req.category)  chips.push(req.category);
+    if (req.gender)    chips.push("for " + req.gender);
+    if (req.max_price) chips.push("under ₹" + req.max_price);
+    bubble.innerHTML = `
+      <div class="wishlist-saved-card">
+        <div class="wishlist-saved-title">🔔 Wishlist Saved!</div>
+        <div class="wishlist-saved-body">
+          ${(reply || "").replace(/\n/g,"<br>").replace(/\*\*(.*?)\*\*/g,"<b>$1</b>")}
+        </div>
+        ${chips.length ? `<div class="wishlist-req-chips">
+          ${chips.map(c => `<div class="wishlist-req-chip">${c}</div>`).join("")}
+        </div>` : ""}
+        <div style="margin-top:10px;font-size:0.75rem;color:var(--muted);font-family:var(--mono)">
+          Products with 80%+ match will be auto-added to your cart and you'll be notified here.
+        </div>
+      </div>`;
+    _appendBubble(bubble);
+    return;
+  }
+  if (type === "explain_cards") {
+    _appendExplainCards(data); return;
+  }
+  if (type === "profile_card") {
+    _appendProfileCard(data); return;
+  }
+
+  // ── ORDER CARDS ──────────────────────────────────────────────────────────
+  if (type === "order_cards") {
+    const bubble = _makeBubble();
+    const orders = data.orders || [];
+
+    const hdr = document.createElement("div");
+    hdr.style.cssText = "margin-bottom:10px;font-size:0.8rem;font-family:var(--mono);color:var(--muted2)";
+    hdr.innerHTML = data.header ||
+      `<span style="color:var(--sky);font-weight:700">${orders.length}</span> orders placed`;
+    bubble.appendChild(hdr);
+
+    const grid = document.createElement("div");
+    grid.className = "product-grid";
+    orders.forEach((o, i) => grid.appendChild(buildOrderCard(o, i)));
+    bubble.appendChild(grid);
+
+    const footer = document.createElement("div");
+    footer.style.cssText = "margin-top:10px;font-size:0.72rem;color:var(--muted);font-family:var(--mono)";
+    footer.innerHTML = `→ <a href="/orders" target="_blank" style="color:var(--sky)">View full orders page</a>`;
+    bubble.appendChild(footer);
+
+    _appendBubble(bubble);
+    return;
+  }
+
+  if (type === "cards") {
+    const bubble   = _makeBubble();
+    const products = data.products || [];
+    const count    = data.count    || products.length;
+    const hdr = document.createElement("div");
+    hdr.style.cssText = "margin-bottom:10px;font-size:0.8rem;font-family:var(--mono);color:var(--muted2)";
+    hdr.innerHTML = data.header ||
+      `<span style="color:var(--lime);font-weight:700">${count}</span> product${count !== 1 ? "s" : ""} found — showing ${products.length}`;
+    bubble.appendChild(hdr);
+    const grid = document.createElement("div");
+    grid.className = "product-grid";
+    products.forEach(p => grid.appendChild(buildProductCard(p)));
+    bubble.appendChild(grid);
+    if (count > products.length) {
+      const more = document.createElement("div");
+      more.style.cssText = "margin-top:8px;color:var(--muted);font-size:0.74rem;font-family:var(--mono)";
+      more.textContent = `+${count - products.length} more — refine your search to narrow down`;
+      bubble.appendChild(more);
+    }
+    if (data.proactive_suggestion) bubble.appendChild(_buildProactiveBanner(data.proactive_suggestion));
+    const hint = document.createElement("div");
+    hint.style.cssText = "margin-top:10px;color:var(--muted);font-size:0.72rem;font-family:var(--mono)";
+    hint.innerHTML = "→ <b style='color:var(--muted2)'>add &lt;ID&gt; to cart</b> &nbsp;|&nbsp; <b style='color:var(--muted2)'>show details &lt;ID&gt;</b> &nbsp;|&nbsp; <b style='color:var(--muted2)'>compare &lt;A&gt; &lt;B&gt;</b>";
+    bubble.appendChild(hint);
+    _appendBubble(bubble);
+    return;
+  }
+  if (type === "order") {
+    const bubble = _makeBubble();
+    bubble.innerHTML = `
+      <div class="order-success-card">
+        <div class="order-tick">🎉</div>
+        <div class="order-title">Order Placed Successfully!</div>
+        <div class="order-sub">${reply}</div>
+        <a class="order-btn" href="/">🏠 Continue Shopping</a>
+      </div>`;
+    _appendBubble(bubble);
+    return;
+  }
+  if (type === "html") {
+    const bubble = _makeBubble();
+    bubble.innerHTML = reply;
+    _appendBubble(bubble);
+    return;
+  }
+  const bubble = _makeBubble();
+  bubble.style.whiteSpace = "pre-wrap";
+  bubble.textContent = reply;
+  _appendBubble(bubble);
+}
+
+// ── Helpers ─────────────────────────────────────────────
+function _makeBubble() {
+  const b = document.createElement("div");
+  b.className = "bubble-ai";
+  return b;
+}
+function _appendBubble(bubble) {
+  const chatbox = document.getElementById("chatbox");
+  const row     = document.createElement("div");
+  row.className = "msg-ai";
+  const mark    = document.createElement("div");
+  mark.className = "ai-mark"; mark.textContent = "🧠";
+  row.appendChild(mark);
+  row.appendChild(bubble);
+  chatbox.appendChild(row);
+  chatbox.scrollTop = chatbox.scrollHeight;
+}
+
+function _appendExplainCards(data) {
+  const bubble   = _makeBubble();
+  const products = data.products || [];
+  const mood     = data.mood     || "";
+  if (mood && data.reasoning) {
+    const moodEmojis = {
+      party:"🎉",wedding:"💍",sad:"🤗",happy:"✨",excited:"🔥",
+      office:"💼",gym:"💪",casual:"😎",festival:"🪔",date:"❤️",
+      nervous:"🎯",romantic:"🌹",pooja:"🪔",puja:"🪔",
+    };
+    const banner = document.createElement("div");
+    banner.className = "mood-reasoning-banner";
+    banner.innerHTML = `
+      <div class="mood-icon">${moodEmojis[mood] || "✨"}</div>
+      <div class="mood-text"><b>Mood detected: ${mood}</b><br>${data.reasoning}</div>`;
+    bubble.appendChild(banner);
+  }
+  if (data.signals_summary) {
+    const bar = document.createElement("div");
+    bar.className = "signals-bar";
+    data.signals_summary.split("  |  ").forEach(p => {
+      const chip = document.createElement("div");
+      chip.className = "signal-chip active"; chip.textContent = p;
+      bar.appendChild(chip);
+    });
+    bubble.appendChild(bar);
+  }
+  const hdr = document.createElement("div");
+  hdr.style.cssText = "margin-bottom:10px;font-size:0.8rem;font-family:var(--mono);color:var(--muted2)";
+  hdr.innerHTML = data.header ||
+    `<span style="color:var(--violet);font-weight:700">${products.length}</span> personalised picks`;
+  bubble.appendChild(hdr);
+  const grid = document.createElement("div");
+  grid.className = "product-grid";
+  products.forEach(p => grid.appendChild(buildExplainCard(p)));
+  bubble.appendChild(grid);
+  const tip = document.createElement("div");
+  tip.style.cssText = "margin-top:10px;color:var(--muted);font-size:0.72rem;font-family:var(--mono)";
+  tip.innerHTML = "💡 These picks update as you browse — the more you shop, the smarter ARIA gets";
+  bubble.appendChild(tip);
+  _appendBubble(bubble);
+}
+
+function _appendProfileCard(data) {
+  const bubble  = _makeBubble();
+  const signals = data.signals || {};
+  const memory  = data.memory  || {};
+  const card = document.createElement("div");
+  card.className = "profile-card";
+  card.innerHTML = `<div class="profile-title">🧠 Your Intelligence Profile</div>`;
+  const stats = [
+    ["Total Views",       signals.total_views   || 0],
+    ["Total Actions",     signals.total_actions || 0],
+    ["Top Colours",       (signals.viewed_colours || []).join(", ") || "—"],
+    ["Top Categories",    (signals.viewed_cats    || []).join(", ") || "—"],
+    ["Preferred Fabric",  (signals.viewed_fabrics || [])[0]         || "—"],
+    ["Carted Categories", (signals.carted_cats    || []).join(", ") || "—"],
+    ["Saved Budget",      memory.max_price ? `₹${memory.max_price}` : "—"],
+    ["Shopping For",      memory.gender    || "—"],
+    ["Style Preference",  memory.style     || "—"],
+    ["Total Searches",    memory.query_count || 0],
+  ];
+  stats.forEach(([label, value]) => {
+    const row = document.createElement("div");
+    row.className = "profile-stat";
+    row.innerHTML = `<span class="profile-stat-label">${label}</span>
+      <span class="profile-stat-value">${value}</span>`;
+    card.appendChild(row);
+  });
+  bubble.appendChild(card);
+  const tip = document.createElement("div");
+  tip.style.cssText = "margin-top:10px;font-size:0.72rem;color:var(--muted);font-family:var(--mono)";
+  tip.textContent = "Built silently from your browsing, searches & cart history.";
+  bubble.appendChild(tip);
+  _appendBubble(bubble);
+}
+
+function _buildProactiveBanner(text) {
+  const pb = document.createElement("div"); pb.className = "proactive-banner";
+  const pt = document.createElement("div"); pt.className = "proactive-banner-text";
+  pt.innerHTML = `💡 <b>Agent suggestion:</b> ${text}`;
+  pb.appendChild(pt);
+  const pa = document.createElement("div"); pa.className = "proactive-actions";
+  const btn = document.createElement("button");
+  btn.className = "p-action-btn"; btn.textContent = "Get recommendations";
+  btn.onclick = () => fillInput("recommend something for me");
+  pa.appendChild(btn); pb.appendChild(pa);
+  return pb;
+}
+
+function appendUserMsg(msg) {
+  const chatbox = document.getElementById("chatbox");
+  const row = document.createElement("div"); row.className = "msg-user";
+  const bub = document.createElement("div"); bub.className = "bubble-user"; bub.textContent = msg;
+  row.appendChild(bub); chatbox.appendChild(row);
+  chatbox.scrollTop = chatbox.scrollHeight;
+}
+function appendAIText(msg) { renderAIResponse({ type: "text", reply: msg }); }
+
+let loadCounter = 0;
+function appendLoading() {
+  const chatbox = document.getElementById("chatbox");
+  const id  = "load-" + (++loadCounter);
+  const row = document.createElement("div");
+  row.className = "msg-ai"; row.id = id;
+  row.innerHTML = `<div class="ai-mark">🧠</div>
+    <div class="bubble-ai"><div class="typing">
+      <div class="t-dot"></div><div class="t-dot"></div><div class="t-dot"></div>
+    </div></div>`;
+  chatbox.appendChild(row);
+  chatbox.scrollTop = chatbox.scrollHeight;
+  return id;
+}
+function removeLoading(id) { const el = document.getElementById(id); if (el) el.remove(); }
+
+// ─── COLD START ───────────────────────────────────────────────────────────────
+function showColdStartModal(data) {
+  const overlay = document.getElementById("cs-overlay");
+  overlay.classList.remove("hidden");
+  const step  = data.step  || 0;
+  const total = data.total || 3;
+  for (let i = 0; i < total; i++) {
+    const dot = document.getElementById(`cs-dot-${i}`);
+    if (!dot) continue;
+    dot.className = "cs-dot " + (i < step ? "done" : i === step ? "active" : "");
+  }
+  const emojis = ["👋","✨","💰"];
+  document.getElementById("cs-emoji").textContent = emojis[step] || "🎯";
+  document.getElementById("cs-question").innerHTML =
+    (data.question || "").replace(/\*\*(.*?)\*\*/g,"<b>$1</b>");
+  const optContainer = document.getElementById("cs-options");
+  optContainer.innerHTML = "";
+  (data.options || []).forEach(opt => {
+    const btn = document.createElement("button");
+    btn.className = "cs-option"; btn.textContent = opt;
+    btn.onclick = () => {
+      optContainer.querySelectorAll(".cs-option").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      setTimeout(() => sendColdStartAnswer(opt), 280);
+    };
+    optContainer.appendChild(btn);
+  });
+}
+function sendColdStartAnswer(answer) {
+  document.getElementById("cs-overlay").classList.add("hidden");
+  const loadId = appendLoading();
+  fetch("/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: "msg=" + encodeURIComponent(answer),
+  }).then(r => r.json()).then(d => { removeLoading(loadId); renderAIResponse(d); })
+    .catch(() => { removeLoading(loadId); });
+}
+function skipColdStart() {
+  document.getElementById("cs-overlay").classList.add("hidden");
+  appendAIText("No problem! Browse freely and I'll learn your taste as you shop. 🛍️");
+}
+function closeColdStartModal() {
+  const overlay = document.getElementById("cs-overlay");
+  if (overlay) overlay.classList.add("hidden");
+}
+
+// ─── VOICE ────────────────────────────────────────────────────────────────────
+const VOICE_CORRECTIONS = {
+  "sari":"saree","sorry":"saree","sarri":"saree","fairy":"saree","saari":"saree",
+  "shed":"shirt","short":"shirt","shift":"shirt",
+  "quarter":"kurta","courter":"kurta","curtain":"kurta",
+  "layanga":"lehenga","lehnga":"lehenga","lenga":"lehenga",
+  "departed":"dupatta","depata":"dupatta","dupata":"dupatta",
+  "genes":"jeans","jeens":"jeans",
+  "women's":"women","woman":"women","ladies":"women",
+  "men's":"men","gents":"men",
+  "rupees":"","rupee":"","rs":"",
+};
+function correctTranscript(text) {
+  let c = text.toLowerCase();
+  Object.keys(VOICE_CORRECTIONS).sort((a,b)=>b.length-a.length).forEach(w => {
+    c = c.replace(new RegExp(`\\b${w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}\\b`,"gi"), VOICE_CORRECTIONS[w]);
+  });
+  return c.replace(/\s{2,}/g," ").trim();
+}
+
+let recognition=null, isListening=false, silenceTimer=null, countdownInterval=null;
+const SILENCE_MS = 3000;
+
+function _clearSilenceTimer() {
+  if (silenceTimer)      { clearTimeout(silenceTimer);      silenceTimer = null;      }
+  if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
+  const btn = document.getElementById("mic-btn");
+  if (btn) btn.textContent = "🎙️ Voice";
+}
+function _startSilenceTimer() {
+  _clearSilenceTimer();
+  let rem = Math.round(SILENCE_MS / 1000);
+  const btn = document.getElementById("mic-btn");
+  if (btn) btn.textContent = `⏱ ${rem}s`;
+  countdownInterval = setInterval(() => {
+    rem--;
+    if (rem > 0 && btn) btn.textContent = `⏱ ${rem}s`;
+    else { clearInterval(countdownInterval); countdownInterval = null; }
+  }, 1000);
+  silenceTimer = setTimeout(() => { if (isListening && recognition) recognition.stop(); }, SILENCE_MS);
+}
+function toggleVoice() {
+  if (!("webkitSpeechRecognition" in window) && !("SpeechRecognition" in window)) {
+    appendAIText("⚠️ Voice not supported. Use Chrome or Edge."); return;
+  }
+  if (isListening) { recognition.stop(); return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.lang = "en-IN"; recognition.continuous = false;
+  recognition.interimResults = true; recognition.maxAlternatives = 5;
+  recognition.onstart = () => {
+    isListening = true;
+    const btn = document.getElementById("mic-btn");
+    btn.classList.add("active"); btn.textContent = "🎙️ Voice";
+    const vs = document.getElementById("voice-status");
+    vs.style.display = "block"; vs.textContent = "🔴 Listening… speak now";
+  };
+  recognition.onresult = (event) => {
+    const rs = event.results[event.results.length - 1];
+    const fkw = ["saree","kurta","lehenga","shirt","dress","jeans","jacket","kurti","cotton","silk","women","men"];
+    let best = rs[0].transcript;
+    for (let i = 0; i < rs.length; i++) {
+      if (fkw.some(k => rs[i].transcript.toLowerCase().includes(k))) { best = rs[i].transcript; break; }
+    }
+    const corrected = correctTranscript(best);
+    document.getElementById("msg").value = corrected;
+    if (rs.isFinal) {
+      _startSilenceTimer();
+      const vs = document.getElementById("voice-status");
+      vs.textContent = `✅ "${corrected}" — stopping in 3s…`; vs.style.animation = "none";
+    }
+  };
+  recognition.onspeechend = () => {
+    _startSilenceTimer();
+    const vs = document.getElementById("voice-status");
+    if (vs) { vs.textContent = "⏳ Silence detected — stopping…"; vs.style.animation = "none"; }
+  };
+  recognition.onerror = (e) => {
+    _clearSilenceTimer();
+    if (e.error === "no-speech") appendAIText("🎙️ No speech detected.");
+    else if (e.error !== "aborted") appendAIText("⚠️ Voice error: " + e.error);
+  };
+  recognition.onend = () => {
+    isListening = false; _clearSilenceTimer();
+    const btn = document.getElementById("mic-btn");
+    btn.classList.remove("active"); btn.textContent = "🎙️ Voice";
+    const vs = document.getElementById("voice-status");
+    vs.style.display = "none"; vs.style.animation = "rpulse 1s infinite";
+    const raw = document.getElementById("msg").value.trim();
+    if (!raw) return;
+    const corrected = correctTranscript(raw);
+    document.getElementById("msg").value = corrected;
+    if (raw.toLowerCase() !== corrected)
+      appendAIText(`🎙️ Heard: "${raw}" → Corrected: "${corrected}"`);
+    setTimeout(() => send(corrected), 200);
+  };
+  recognition.start();
+}
+</script>
+</body>
+</html>

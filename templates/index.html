@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Fashion Store</title>
+    <style>
+        body.light {
+            background:#f5f5f5; 
+            color:black;
+        }
+        body.dark {
+            background:#0f1111; 
+            color:white;
+        }
+        .card.light {
+            background:white; 
+            color:black;
+        }
+        .card.dark {
+            background:#1e1e1e; 
+            color:white;
+        }
+    </style>
+</head>
+
+<body class="{{theme}}" style="font-family:Arial; margin:0;">
+
+<!-- 🔥 PROFESSIONAL NAVBAR -->
+<div style="background:#131921; color:white; padding:15px;
+display:flex; justify-content:space-between; align-items:center;">
+
+    <!-- LEFT LOGO -->
+    <div style="font-size:24px; font-weight:bold;">
+        🛍️ AI Fashion Store
+    </div>
+
+    <!-- CENTER SEARCH -->
+    <div>
+        <form method="post" action="/">
+            <input type="text" name="search" placeholder="Search clothes..."
+            style="padding:10px; width:420px; border-radius:6px; border:none;">
+            <button type="submit"
+            style="padding:10px; background:orange; border:none; border-radius:6px;">
+            Search
+            </button>
+        </form>
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div style="display:flex; gap:20px; align-items:center; font-size:15px;">
+
+        <!-- CART -->
+        <a href="/cart" style="color:#00ff9c; font-weight:bold; text-decoration:none;">
+            🛒 Cart
+        </a>
+
+        {% if session.get("user") %}
+            <a href="/orders" style="color:#00ff9c; font-weight:bold; text-decoration:none; margin-left:15px;">📦 My Orders</a>
+            👤 <b style="color:#00ff9c;">{{session.get("user")}}</b>
+            <a href="/logout" style="color:red; margin-left:10px;">Logout</a>
+
+        {% elif session.get("admin") %}
+            👑 Admin
+            <a href="/admin" style="color:orange; margin-left:10px;">Dashboard</a>
+            <a href="/logout" style="color:red; margin-left:10px;">Logout</a>
+
+        {% else %}
+            <!-- USER ICON ONLY -->
+            <a href="/login" style="text-decoration:none; color:white; font-size:22px;">
+                👤
+            </a>
+        {% endif %}
+
+    </div>
+</div>
+
+<!-- 🌙 THEME SWITCH -->
+<center style="margin-top:12px;">
+<b>Theme:</b>
+<a href="/set_theme/light">☀ Light</a> |
+<a href="/set_theme/dark">🌙 Dark</a>
+</center>
+
+<!-- USER TYPE UI -->
+{% if ui == "new" %}
+<h2 style="color:#00bfff;text-align:center;">Welcome New User 👋</h2>
+{% elif ui == "casual" %}
+<h2 style="color:green;text-align:center;">Trending For You 🔥</h2>
+{% elif ui == "fashion" %}
+<h2 style="color:red;text-align:center;">Premium Fashion Picks 👗</h2>
+{% endif %}
+
+<hr>
+
+<!-- 🤖 AI RECOMMENDED -->
+<h2 style="text-align:center; color:#00cc88;">🤖 AI Recommended For You</h2>
+
+<div style="display:flex; justify-content:center; flex-wrap:wrap;">
+{% for r in recommended %}
+<div class="card {{theme}}" style="border-radius:15px; padding:15px; margin:15px;
+width:220px; text-align:center; box-shadow:0px 0px 10px gray;">
+
+    <a href="/product/{{ r[0] }}">
+        <img src="/uploads/{{ r[3] }}" width="180" height="200" style="border-radius:10px;">
+    </a>
+
+    <h3>{{ r[1] }}</h3>
+    <h4 style="color:green;">₹{{ r[2] }}</h4>
+
+    <a href="/product/{{ r[0] }}">
+        <button style="padding:7px; background:orange; color:white; border:none; border-radius:6px; cursor:pointer;">
+        View Details
+        </button>
+    </a>
+
+    <br><br>
+
+    <a href="/add_to_cart/{{ r[0] }}">
+        <button style="padding:8px; background:#00cc88; color:black; border:none; border-radius:6px; cursor:pointer;">
+        🛒 Add to Cart
+        </button>
+    </a>
+</div>
+{% endfor %}
+</div>
+
+<hr>
+
+<!-- 🛍 ALL PRODUCTS -->
+<h2 style="text-align:center;">All Products</h2>
+
+{% if wishlist_saved %}
+<div style="width:100%; text-align:center; background:#2a3f2f; color:#90ee90; padding:24px; border-radius: 10px; margin: 20px auto; max-width: 600px;">
+    <h3 style="margin-top:0;">✅ Wishlist Created!</h3>
+    <p>"<b>{{ search_query }}</b>" has been saved to your wishlist.</p>
+    <p style="font-size: 14px; opacity: 0.9;">We'll notify you when matching products are added! 🔔</p>
+</div>
+{% elif no_search_results %}
+<div style="width:100%; text-align:center; color:#ffcc00; padding:24px;">
+    ❌ No products matched "{{ search_query }}".
+    <br>
+    Try another search term or sign in to save this to your wishlist.
+</div>
+{% endif %}
+
+<div style="display:flex; flex-wrap:wrap; justify-content:center;">
+{% for p in products %}
+<div class="card {{theme}}" style="border-radius:15px; padding:15px; margin:15px;
+width:250px; text-align:center; box-shadow:0px 0px 10px gray;">
+
+    <a href="/product/{{ p[0] }}">
+        <img src="/uploads/{{ p[3] }}" width="200" height="220" style="border-radius:10px;">
+    </a>
+
+    <h3>{{ p[1] }}</h3>
+    <h4 style="color:green;">₹{{ p[2] }}</h4>
+
+    <p style="font-size:13px;">{{ p[5] }}</p>
+
+    <a href="/product/{{ p[0] }}">
+        <button style="padding:7px; background:orange; color:white; border:none; border-radius:6px; cursor:pointer;">
+        View Details
+        </button>
+    </a>
+
+    <br><br>
+
+    <a href="/add_to_cart/{{ p[0] }}">
+        <button style="padding:8px; background:#00cc88; color:black; border:none; border-radius:6px; cursor:pointer;">
+        🛒 Add to Cart
+        </button>
+    </a>
+</div>
+{% endfor %}
+</div>
+
+<br><br>
+
+<!-- 🤖 FLOATING AI CHATBOT BUTTON -->
+<a href="/chatbot">
+<div style="
+position:fixed;
+bottom:25px;
+right:25px;
+background:#00ff9c;
+color:black;
+padding:15px 18px;
+border-radius:50px;
+font-weight:bold;
+box-shadow:0px 0px 15px black;
+cursor:pointer;">
+💬 AI Chat
+</div>
+</a>
+
+<!-- FOOTER -->
+<center style="padding:20px; background:#131921; color:gray;">
+AI Personalized Ecommerce System © Final Year Major Project
+</center>
+
+</body>
+</html>          

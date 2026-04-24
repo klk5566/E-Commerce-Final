@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Analytics</title>
+<style>
+body{
+background:#111;
+color:white;
+font-family:Arial;
+text-align:center;
+}
+.card{
+background:#1e1e1e;
+padding:30px;
+margin:20px;
+border-radius:15px;
+display:inline-block;
+width:200px;
+box-shadow:0 0 15px black;
+}
+</style>
+</head>
+
+<body>
+
+<h1>📊 Admin Analytics Dashboard</h1>
+
+<div class="card">
+<h2>Total Users</h2>
+<h1>{{users}}</h1>
+</div>
+
+<div class="card">
+<h2>Total Products</h2>
+<h1>{{products}}</h1>
+</div>
+
+<div class="card">
+<h2>Total Orders</h2>
+<h1>{{orders}}</h1>
+</div>
+
+<div class="card">
+<h2>Total Revenue</h2>
+<h1>₹{{revenue}}</h1>
+</div>
+
+<br><br>
+<a href="/admin" style="color:cyan;">⬅ Back</a>
+
+</body>
+</html>                     

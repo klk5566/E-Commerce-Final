@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>UPI Payment</title>
+</head>
+
+{% if theme == "dark" %}
+<body style="background:#0f1111; color:white; text-align:center; font-family:Arial; margin:0;">
+{% else %}
+<body style="background:#f5f5f5; color:black; text-align:center; font-family:Arial; margin:0;">
+{% endif %}
+
+<h1>💳 UPI Payment Gateway</h1>
+
+<h2>Total Amount: ₹{{total}}</h2>
+
+<img src="https://i.imgur.com/0KFBHTB.png" width="250">
+
+<p>Scan & Pay (Demo)</p>
+
+<br>
+
+<a href="/payment_success">
+<button style="padding:15px; background:green; color:white; font-size:18px; border:none; border-radius:6px; cursor:pointer;">
+Payment Done
+</button>
+</a>
+
+</body>
+</html>          

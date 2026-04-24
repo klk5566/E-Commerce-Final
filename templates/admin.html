@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — ARIA</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink:    #0a0a0f;
+  --paper:  #111118;
+  --card:   #16161f;
+  --lift:   #1e1e2a;
+  --border: rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.13);
+  --lime:   #c6ff4e;
+  --violet: #8b5cf6;
+  --rose:   #f43f5e;
+  --amber:  #fbbf24;
+  --text:   #e2e2f0;
+  --muted:  #6b6b8a;
+  --muted2: #9898b8;
+  --mono:   'DM Mono', monospace;
+  --sans:   'Syne', sans-serif;
+}
+body {
+  background: var(--ink); color: var(--text);
+  font-family: var(--sans); min-height: 100vh;
+}
+
+/* ── NAV ── */
+.topnav {
+  background: var(--paper); border-bottom: 1px solid var(--border);
+  padding: 14px 32px; display: flex; align-items: center;
+  justify-content: space-between;
+}
+.nav-brand { color: var(--lime); font-weight: 800; font-size: 1.1rem; text-decoration: none; }
+.nav-links  { display: flex; gap: 12px; }
+.nav-link {
+  color: var(--muted2); font-size: 0.8rem; text-decoration: none;
+  font-family: var(--mono); padding: 6px 14px;
+  border-radius: 8px; border: 1px solid transparent; transition: all 0.2s;
+}
+.nav-link:hover { background: var(--lift); border-color: var(--border); color: var(--text); }
+.nav-link.danger { color: var(--rose); }
+.nav-link.danger:hover { border-color: var(--rose); background: rgba(244,63,94,0.08); }
+
+/* ── PAGE LAYOUT ── */
+.page { max-width: 1200px; margin: 0 auto; padding: 36px 24px; }
+
+/* ── STATS ROW ── */
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 36px; }
+.stat-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 22px 24px;
+}
+.stat-label { font-size: 0.62rem; font-family: var(--mono); color: var(--muted);
+  letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; }
+.stat-value { font-size: 2rem; font-weight: 800; color: var(--lime); font-family: var(--mono); }
+
+/* ── SECTION TITLE ── */
+.section-title {
+  font-size: 1.1rem; font-weight: 700; color: var(--text);
+  margin-bottom: 20px; display: flex; align-items: center; gap: 10px;
+}
+.section-title .badge {
+  font-size: 0.65rem; font-family: var(--mono); padding: 2px 8px;
+  border-radius: 20px; background: rgba(198,255,78,0.12);
+  border: 1px solid rgba(198,255,78,0.3); color: var(--lime);
+}
+
+/* ── ADD PRODUCT FORM ── */
+.form-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 32px; margin-bottom: 36px;
+}
+.form-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 16px; margin-bottom: 20px;
+}
+.form-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-label {
+  font-size: 0.68rem; font-family: var(--mono); color: var(--muted2);
+  letter-spacing: 0.08em; text-transform: uppercase;
+}
+.form-input, .form-select {
+  background: var(--lift); border: 1px solid var(--border2);
+  border-radius: 10px; padding: 10px 14px;
+  color: var(--text); font-family: var(--sans); font-size: 0.88rem;
+  transition: border-color 0.2s;
+}
+.form-input:focus, .form-select:focus {
+  outline: none; border-color: var(--lime);
+}
+.form-input::placeholder { color: var(--muted); }
+.form-select option { background: var(--paper); }
+
+/* ── DYNAMIC ATTRIBUTES ── */
+.attrs-section {
+  border: 1px solid var(--border2); border-radius: 14px;
+  padding: 20px; margin-bottom: 20px;
+  background: rgba(139,92,246,0.04);
+}
+.attrs-header {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 16px;
+}
+.attrs-title {
+  font-size: 0.82rem; font-family: var(--mono); color: var(--violet);
+  font-weight: 600;
+}
+.attrs-hint {
+  font-size: 0.68rem; font-family: var(--mono); color: var(--muted);
+}
+.attr-row {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px; margin-bottom: 10px; align-items: center;
+  padding: 8px 12px; border-radius: 10px;
+  background: var(--lift); border: 1px solid var(--border);
+  transition: border-color 0.2s;
+}
+.attr-row:focus-within { border-color: rgba(139,92,246,0.4); }
+.attr-row-num {
+  grid-column: 1 / -1;
+  font-size: 0.6rem; font-family: var(--mono); color: var(--muted);
+  margin-bottom: -4px;
+}
+.attr-input {
+  background: transparent; border: none;
+  color: var(--text); font-family: var(--mono); font-size: 0.82rem;
+  padding: 4px 0;
+}
+.attr-input:focus { outline: none; }
+.attr-input::placeholder { color: var(--muted); }
+.attr-divider {
+  font-size: 0.65rem; color: var(--muted); font-family: var(--mono);
+  text-align: center;
+}
+
+/* ── SUBMIT BUTTON ── */
+.submit-btn {
+  width: 100%; padding: 14px;
+  background: var(--lime); color: var(--ink);
+  border: none; border-radius: 12px;
+  font-weight: 800; font-family: var(--sans); font-size: 1rem;
+  cursor: pointer; transition: opacity 0.2s;
+}
+.submit-btn:hover { opacity: 0.85; }
+
+/* ── PRODUCTS TABLE ── */
+.table-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; overflow: hidden;
+}
+.table-header {
+  padding: 20px 24px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.products-table { width: 100%; border-collapse: collapse; }
+.products-table th {
+  padding: 12px 20px; text-align: left;
+  font-size: 0.65rem; font-family: var(--mono);
+  color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+.products-table td {
+  padding: 14px 20px; font-size: 0.82rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.products-table tr:last-child td { border-bottom: none; }
+.products-table tr:hover td { background: var(--lift); }
+.prod-img {
+  width: 48px; height: 48px; object-fit: cover;
+  border-radius: 8px; background: var(--lift);
+}
+.prod-name { font-weight: 600; color: var(--text); }
+.prod-price {
+  color: var(--lime); font-weight: 700; font-family: var(--mono);
+}
+.prod-cat {
+  font-size: 0.72rem; color: var(--muted2); font-family: var(--mono);
+}
+.delete-btn {
+  padding: 5px 12px; background: rgba(244,63,94,0.1);
+  border: 1px solid rgba(244,63,94,0.3);
+  color: var(--rose); border-radius: 8px;
+  font-family: var(--mono); font-size: 0.72rem;
+  cursor: pointer; text-decoration: none;
+  transition: all 0.2s;
+}
+.delete-btn:hover { background: rgba(244,63,94,0.2); }
+.empty-row td { text-align: center; padding: 40px; color: var(--muted); }
+
+/* ── ATTR TOGGLE ── */
+#attr-toggle-btn {
+  padding: 6px 16px; border-radius: 8px;
+  background: rgba(139,92,246,0.1);
+  border: 1px solid rgba(139,92,246,0.3);
+  color: var(--violet); font-family: var(--mono); font-size: 0.72rem;
+  cursor: pointer; transition: all 0.2s;
+}
+#attr-toggle-btn:hover { background: rgba(139,92,246,0.2); }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <a class="nav-brand" href="/">🧠 ARIA Admin</a>
+  <div class="nav-links">
+    <a class="nav-link" href="/">← Shop</a>
+    <a class="nav-link" href="/chatbot">Chatbot</a>
+    <a class="nav-link danger" href="/logout">Logout</a>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-label">Total Products</div>
+      <div class="stat-value">{{ products | length }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Users</div>
+      <div class="stat-value">{{ total_users }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Orders</div>
+      <div class="stat-value">{{ total_orders }}</div>
+    </div>
+  </div>
+
+  <!-- Add Product Form -->
+  <div class="form-card">
+    <div class="section-title">
+      ➕ Add New Product
+      <span class="badge">Admin only</span>
+    </div>
+
+    <form action="/add" method="POST" enctype="multipart/form-data">
+
+      <!-- Core fields -->
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Product Name *</label>
+          <input class="form-input" type="text" name="name" placeholder="e.g. Silk Banarasi Saree" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Price (₹) *</label>
+          <input class="form-input" type="number" name="price" placeholder="e.g. 1299" required>
+        </div>
+      </div>
+
+      <div class="form-grid three">
+        <div class="form-group">
+          <label class="form-label">Gender</label>
+          <select class="form-select" name="gender">
+            <option value="">Select gender</option>
+            <option value="Women">Women</option>
+            <option value="Men">Men</option>
+            <option value="Kids">Kids</option>
+            <option value="Unisex">Unisex</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Product Type *</label>
+          <input class="form-input" type="text" name="product_type" placeholder="e.g. Saree, Kurta, Shirt" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fabric</label>
+          <input class="form-input" type="text" name="fabric" placeholder="e.g. Cotton, Silk">
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Colour</label>
+          <input class="form-input" type="text" name="colour" placeholder="e.g. Red, Navy Blue">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Product Image *</label>
+          <input class="form-input" type="file" name="image" accept="image/*" required
+            style="padding:7px 14px; cursor:pointer;">
+        </div>
+      </div>
+
+      <!-- ── DYNAMIC ATTRIBUTES SECTION ─────────────────────────────────── -->
+      <div class="attrs-section">
+        <div class="attrs-header">
+          <div>
+            <div class="attrs-title">⚡ Additional Attributes</div>
+            <div class="attrs-hint">
+              Add up to 15 custom attribute–value pairs specific to this product
+              (e.g. Size → L, Pattern → Printed, Occasion → Festive)
+            </div>
+          </div>
+          <button type="button" id="attr-toggle-btn" onclick="toggleAttrs()">
+            Show / Hide
+          </button>
+        </div>
+
+        <div id="attrs-rows">
+          <!-- 15 attribute rows generated below -->
+          {% for i in range(1, 16) %}
+          <div class="attr-row">
+            <span class="attr-row-num">Attribute {{ i }}</span>
+            <input
+              class="attr-input"
+              type="text"
+              name="attr_name_{{ i }}"
+              placeholder="Attribute name  (e.g. Size, Pattern, Occasion)"
+            >
+            <input
+              class="attr-input"
+              type="text"
+              name="attr_value_{{ i }}"
+              placeholder="Value  (e.g. XL, Printed, Festive)"
+            >
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <!-- ── END DYNAMIC ATTRIBUTES ── -->
+
+      <button class="submit-btn" type="submit">✅ Add Product to Store</button>
+    </form>
+  </div>
+
+  <!-- Products Table -->
+  <div class="table-card">
+    <div class="table-header">
+      <div class="section-title" style="margin:0">
+        🗂 All Products
+        <span class="badge">{{ products | length }} items</span>
+      </div>
+    </div>
+
+    <table class="products-table">
+      <thead>
+        <tr>
+          <th>Image</th>
+          <th>Name</th>
+          <th>Price</th>
+          <th>Category</th>
+          <th>Fabric</th>
+          <th>Colour</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if not products %}
+        <tr class="empty-row"><td colspan="7">No products yet. Add your first product above!</td></tr>
+        {% else %}
+        {% for p in products %}
+        <tr>
+          <td>
+            <img
+              class="prod-img"
+              src="/uploads/{{ p[3] }}"
+              alt="{{ p[1] }}"
+              onerror="this.style.display='none'"
+            >
+          </td>
+          <td>
+            <div class="prod-name">{{ p[1] }}</div>
+            <div style="font-size:0.68rem;color:var(--muted);font-family:var(--mono);margin-top:2px">
+              ID: {{ p[0] }}
+            </div>
+          </td>
+          <td class="prod-price">₹{{ p[2] }}</td>
+          <td class="prod-cat">{{ p[4] }}</td>
+          <td class="prod-cat">{{ p[5] }}</td>
+          <td class="prod-cat">{{ p[6] }}</td>
+          <td>
+            <a class="delete-btn"
+               href="/delete_product/{{ p[0] }}"
+               onclick="return confirm('Delete {{ p[1] }}?')">
+              🗑 Delete
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+let attrsVisible = false;
+
+function toggleAttrs() {
+  const rows = document.getElementById("attrs-rows");
+  attrsVisible = !attrsVisible;
+  rows.style.display = attrsVisible ? "block" : "none";
+  document.getElementById("attr-toggle-btn").textContent =
+    attrsVisible ? "▲ Hide Attributes" : "▼ Show Attributes";
+}
+
+// Start hidden, show on demand
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("attrs-rows").style.display = "none";
+});
+</script>
+</body>
+</html>

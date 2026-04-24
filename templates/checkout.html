@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Checkout</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background: #0f0f13;
+  color: #e8e8f0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 40px 16px;
+}
+h1 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  background: linear-gradient(90deg, #7c6aff, #ff6a9e);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 30px;
+}
+.card {
+  width: 100%;
+  max-width: 600px;
+  background: #1a1a24;
+  border: 1px solid #2e2e45;
+  border-radius: 18px;
+  padding: 28px;
+  margin-bottom: 20px;
+}
+.card h2 {
+  font-size: 1rem;
+  color: #7070a0;
+  margin-bottom: 18px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+.item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid #2e2e45;
+  font-size: 0.9rem;
+}
+.item-row:last-child { border-bottom: none; }
+.item-name { color: #e8e8f0; flex: 1; }
+.item-price { color: #3effa0; font-weight: 700; margin-left: 16px; }
+.total-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 16px 0 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+.total-label { color: #7070a0; }
+.total-amount { color: #3effa0; font-size: 1.3rem; }
+.btn {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  padding: 16px;
+  background: linear-gradient(135deg, #7c6aff, #ff6a9e);
+  border: none;
+  border-radius: 12px;
+  color: white;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  transition: opacity 0.2s;
+  margin-bottom: 12px;
+}
+.btn:hover { opacity: 0.85; }
+.btn-secondary {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  padding: 14px;
+  background: transparent;
+  border: 1px solid #2e2e45;
+  border-radius: 12px;
+  color: #7070a0;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  transition: border-color 0.2s, color 0.2s;
+}
+.btn-secondary:hover { border-color: #7c6aff; color: #7c6aff; }
+.empty {
+  text-align: center;
+  color: #7070a0;
+  padding: 40px 0;
+  font-size: 1rem;
+}
+.empty a { color: #7c6aff; text-decoration: none; }
+</style>
+</head>
+<body>
+
+<h1>🛍️ Checkout</h1>
+
+{% if items %}
+
+<div class="card">
+  <h2>Order Summary</h2>
+  {% for item in items %}
+  <div class="item-row">
+    <span class="item-name">{{ item[1] }}</span>
+    <span class="item-price">₹{{ item[3] }}</span>
+  </div>
+  {% endfor %}
+  <div class="total-row">
+    <span class="total-label">Total</span>
+    <span class="total-amount">₹{{ total }}</span>
+  </div>
+</div>
+
+<a href="/payment_success" class="btn">✅ Confirm &amp; Pay ₹{{ total }}</a>
+<a href="/cart" class="btn-secondary">← Back to Cart</a>
+
+{% else %}
+
+<div class="card">
+  <div class="empty">
+    🛒 Your cart is empty.<br><br>
+    <a href="/">Browse products</a> or <a href="/chatbot">ask the AI assistant</a>.
+  </div>
+</div>
+
+{% endif %}
+
+</body>
+</html>
